@@ -120,6 +120,27 @@ func updateVPNStatus(_ manager: NEVPNManager) {
     }
 }
 ```
+5. 数据传递
+
+我们需要在主程序中传递类似账号、密码、端口、加密方式等参数给我们的VPN组件。
+* 主程序写入
+```swift
+let conf = ["port":1000,"method":"AES-256-CFB","password":"hello"]
+let providerProtocol = manager.protocolConfiguration as! NETunnelProviderProtocol
+providerProtocol.providerConfiguration = conf
+manager.protocolConfiguration = orignConf
+```
+* target读取
+```swift
+public var protocolConfiguration: NEVPNProtocol { get }
+
+guard let conf = (protocolConfiguration as! NETunnelProviderProtocol).providerConfiguration else{
+    NSLog("[ERROR] No ProtocolConfiguration Found")
+    exit(EXIT_FAILURE)
+}
+let address = conf["address"] as! String
+let port = conf["port"] as! Int
+```
 ## NEPacketTunnelProvider
 真正的 vpn 核心代码。项目中 ``PacketTunnelProvider`` 是其子类，并且以下两个方法必须实现
 ```swift
